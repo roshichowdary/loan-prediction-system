@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Apply For Loan Decision{% endblock %}
+
+{% block content %}
+<div class="wizard-box">
+    
+    <!-- Validation Alerts -->
+    <div class="alert alert-danger" id="form-error-alert" style="display: none;">
+        <i data-lucide="alert-circle" style="width: 18px; height: 18px;"></i>
+        <span class="error-message"></span>
+    </div>
+
+    <!-- Wizard Steps and Card Form -->
+    <div id="wizard-container" class="card">
+        
+        <!-- Steps indicators -->
+        <div class="wizard-steps">
+            <div class="step-indicator active" data-step="1">1</div>
+            <div class="step-indicator" data-step="2">2</div>
+            <div class="step-indicator" data-step="3">3</div>
+        </div>
+
+        <form id="loan-application-form" novalidate>
+            
+            <!-- Step 1: Personal Details -->
+            <div class="wizard-step-content active" id="step-1">
+                <h3 style="margin-bottom: 20px;">Step 1: Personal Profile Details</h3>
+                
+                <div class="form-grid">
+                    <!-- Gender -->
+                    <div class="form-group">
+                        <label for="gender" class="form-label">Gender</label>
+                        <select id="gender" name="gender" class="form-control" required>
+                            <option value="" disabled selected>Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Married -->
+                    <div class="form-group">
+                        <label for="married" class="form-label">Marital Status</label>
+                        <select id="married" name="married" class="form-control" required>
+                            <option value="" disabled selected>Select Status</option>
+                            <option value="Yes">Married / Partnered</option>
+                            <option value="No">Single / Divorced</option>
+                        </select>
+                    </div>
+
+                    <!-- Dependents -->
+                    <div class="form-group">
+                        <label for="dependents" class="form-label">Number of Dependents</label>
+                        <select id="dependents" name="dependents" class="form-control" required>
+                            <option value="" disabled selected>Select Number</option>
+                            <option value="0">None (0)</option>
+                            <option value="1">1 Dependent</option>
+                            <option value="2">2 Dependents</option>
+                            <option value="3+">3 or More (3+)</option>
+                        </select>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="form-group">
+                        <label for="education" class="form-label">Education Status</label>
+                        <select id="education" name="education" class="form-control" required>
+                            <option value="" disabled selected>Select Education</option>
+                            <option value="Graduate">Graduate Degree</option>
+                            <option value="Not Graduate">Not Graduate / Undergraduate</option>
+                        </select>
+                    </div>
+
+                    <!-- Self Employed -->
+                    <div class="form-group">
+                        <label for="self_employed" class="form-label">Self-Employed Status</label>
+                        <select id="self_employed" name="self_employed" class="form-control" required>
+                            <option value="" disabled selected>Select Option</option>
+                            <option value="Yes">Yes, Self-Employed</option>
+                            <option value="No">No, Salaried Employee</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Financial Details -->
+            <div class="wizard-step-content" id="step-2">
+                <h3 style="margin-bottom: 20px;">Step 2: Financial Suitability</h3>
+                
+                <div class="form-grid">
+                    <!-- Applicant Income -->
+                    <div class="form-group">
+                        <label for="applicant_income" class="form-label">Applicant Monthly Income ($)</label>
+                        <input type="number" id="applicant_income" name="applicant_income" class="form-control" placeholder="e.g. 5000" min="0" required>
+                        <span class="form-helper">Enter total base monthly salary/revenue.</span>
+                    </div>
+
+                    <!-- Co-applicant Income -->
+                    <div class="form-group">
+                        <label for="coapplicant_income" class="form-label">Co-applicant Monthly Income ($)</label>
+                        <input type="number" id="coapplicant_income" name="coapplicant_income" class="form-control" placeholder="e.g. 2000" min="0" value="0" required>
+                        <span class="form-helper">Enter income of co-signer (or 0 if none).</span>
+                    </div>
+
+                    <!-- Loan Amount -->
+                    <div class="form-group">
+                        <label for="loan_amount" class="form-label">Requested Loan Amount ($ Thousands)</label>
+                        <input type="number" id="loan_amount" name="loan_amount" class="form-control" placeholder="e.g. 150 for $150,000" min="1" required>
+                        <span class="form-helper">Note: Amount must be entered in thousands (e.g., $150k).</span>
+                    </div>
+
+                    <!-- Loan Term -->
+                    <div class="form-group">
+                        <label for="loan_amount_term" class="form-label">Requested Loan Term (Days)</label>
+                        <select id="loan_amount_term" name="loan_amount_term" class="form-control" required>
+                            <option value="360" selected>360 Days (~12 Months)</option>
+                            <option value="180">180 Days (~6 Months)</option>
+                            <option value="240">240 Days (~8 Months)</option>
+                            <option value="480">480 Days (~16 Months)</option>
+                            <option value="120">120 Days (~4 Months)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Credit & Location -->
+            <div class="wizard-step-content" id="step-3">
+                <h3 style="margin-bottom: 20px;">Step 3: Credit Rating & Location</h3>
+                
+                <div class="form-grid">
+                    <!-- Credit History -->
+                    <div class="form-group">
+                        <label for="credit_history" class="form-label">Credit Score / Payment History</label>
+                        <select id="credit_history" name="credit_history" class="form-control" required>
+                            <option value="" disabled selected>Select Credit Status</option>
+                            <option value="1.0">Good Credit Score (Repaid past loans on time)</option>
+                            <option value="0.0">Poor Credit Score (History of defaults/no credits)</option>
+                        </select>
+                        <span class="form-helper">Model's primary indicator for decisioning.</span>
+                    </div>
+
+                    <!-- Property Area -->
+                    <div class="form-group">
+                        <label for="property_area" class="form-label">Property Location Type</label>
+                        <select id="property_area" name="property_area" class="form-control" required>
+                            <option value="" disabled selected>Select Property Location</option>
+                            <option value="Urban">Urban City Center</option>
+                            <option value="Semiurban">Semiurban Suburban Area</option>
+                            <option value="Rural">Rural Countryside</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wizard buttons -->
+            <div class="btn-group">
+                <button type="button" id="prev-btn" class="btn btn-secondary">
+                    <i data-lucide="chevron-left"></i>
+                    <span>Back</span>
+                </button>
+                <div style="flex-grow: 1;"></div>
+                <button type="button" id="next-btn" class="btn btn-primary">
+                    <span>Next Step</span>
+                    <i data-lucide="chevron-right"></i>
+                </button>
+                <button type="submit" id="submit-btn" class="btn btn-success" style="display: none;">
+                    <span class="btn-text">Submit Application</span>
+                    <i data-lucide="check-circle-2"></i>
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Results Section (hidden by default) -->
+    <div id="result-section" style="display: none; animation: fadeIn var(--transition-normal);">
+        <div class="card result-card" id="result-banner">
+            
+            <div class="result-badge" id="status-badge">Approved</div>
+            
+            <div class="result-gauge-container">
+                <svg class="progress-ring" width="140" height="140">
+                    <circle class="progress-ring__circle" stroke="var(--border-color)" stroke-width="8" fill="transparent" r="58" cx="70" cy="70"/>
+                    <circle id="gauge-circle" stroke-width="8" fill="transparent" r="58" cx="70" cy="70" stroke-linecap="round" style="transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1.5s ease;"/>
+                </svg>
+                <div class="result-gauge-value" id="gauge-text">0%</div>
+            </div>
+
+            <h3 id="status-description" style="margin-top: 10px;">Evaluating...</h3>
+            <p class="result-explanation" id="status-recommendation">Checking variables...</p>
+            
+            <div style="display: flex; gap: 16px; margin-top: 20px; flex-wrap: wrap; justify-content: center;">
+                <a href="#" id="download-report-btn" target="_blank" class="btn btn-primary">
+                    <i data-lucide="download"></i>
+                    <span>Download Official PDF Report</span>
+                </a>
+                <button class="btn btn-secondary" onclick="window.location.reload();">
+                    <i data-lucide="refresh-cw"></i>
+                    <span>Apply For Another Loan</span>
+                </button>
+            </div>
+            
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/form.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In - Loan Prediction Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // Check for saved theme preference or use default light theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+<body>
+
+    <div class="auth-container">
+        
+        <!-- Left Side: Brand Marketing & Features -->
+        <div class="auth-sidebar">
+            <div class="auth-sidebar-brand">
+                <div class="brand-icon" style="background: white; color: var(--primary);">
+                    <i data-lucide="home" style="width: 22px; height: 22px;"></i>
+                </div>
+                <h1 style="font-size: 1.5rem; font-weight: 800; font-family: var(--font-title); color: white;">LoanPredict</h1>
+            </div>
+            
+            <div class="auth-sidebar-body">
+                <h2 class="auth-sidebar-title">Predict Loan Approvals with Confidence.</h2>
+                <p class="auth-sidebar-desc">
+                    An industry-level analytics platform using advanced machine learning models (Logistic Regression, Random Forest, and Gradient Boosting) to evaluate debt suitability and credit history indicators in real time.
+                </p>
+                
+                <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 20px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i data-lucide="check-circle-2" style="color: #34d399;"></i>
+                        <span>Over 86% Prediction Accuracy</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i data-lucide="check-circle-2" style="color: #34d399;"></i>
+                        <span>Dynamic Feature Importance Charts</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i data-lucide="check-circle-2" style="color: #34d399;"></i>
+                        <span>Professional PDF Audit Report Generation</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="font-size: 0.85rem; opacity: 0.7;">
+                &copy; 2026 LoanPredict Corp. All rights reserved.
+            </div>
+        </div>
+
+        <!-- Right Side: Login Form -->
+        <div class="auth-form-wrapper">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2 class="auth-title">Welcome Back</h2>
+                    <p class="auth-subtitle">Please enter your credentials to access the portal</p>
+                </div>
+
+                {% if error %}
+                <div class="alert alert-danger" id="auth-error-alert">
+                    <i data-lucide="alert-circle" style="width: 18px; height: 18px;"></i>
+                    <span class="error-message">{{ error }}</span>
+                </div>
+                {% else %}
+                <div class="alert alert-danger" id="auth-error-alert" style="display: none;">
+                    <i data-lucide="alert-circle" style="width: 18px; height: 18px;"></i>
+                    <span class="error-message"></span>
+                </div>
+                {% endif %}
+
+                <form action="{{ url_for('login') }}" methods="POST" class="auth-form" id="login-form" method="POST">
+                    <div class="form-group">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" id="username" name="username" class="form-control" placeholder="Enter username" required autocomplete="username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <div style="position: relative;">
+                            <input type="password" id="password" name="password" class="form-control" placeholder="Enter password" required autocomplete="current-password" style="padding-right: 48px;">
+                            <button type="button" class="toggle-password" data-target="password" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-muted); display: flex; align-items:center;">
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">
+                        <span>Log In</span>
+                        <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    Don't have an account? <a href="{{ url_for('register') }}" style="font-weight: 600;">Sign Up</a>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Script loading -->
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

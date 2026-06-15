@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Prediction Management System</title>
+    
+    <!-- Google Fonts & Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Check for saved theme preference or use default light theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+<body data-role="{{ session.get('role', 'user') }}">
+
+    <div class="app-container">
+        
+        <!-- Mobile Header Bar -->
+        <header class="mobile-header">
+            <div class="auth-sidebar-brand" style="color: var(--text-main);">
+                <div class="brand-icon" style="width: 32px; height: 32px; border-radius: var(--radius-sm);">
+                    <i data-lucide="home" style="width: 18px; height: 18px;"></i>
+                </div>
+                <span style="font-weight: 700; font-family: var(--font-title);">LoanPredict</span>
+            </div>
+            <button id="mobile-menu-toggle" class="menu-toggle-btn">
+                <i data-lucide="menu"></i>
+            </button>
+        </header>
+
+        <!-- Sidebar Navigation -->
+        <aside id="app-sidebar" class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i data-lucide="home" style="width: 22px; height: 22px;"></i>
+                </div>
+                <div>
+                    <h1 class="brand-title">Loan Predict</h1>
+                    <span style="font-size: 0.7rem; color: var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Analytics Portal</span>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-item {{ 'active' if request.path == url_for('dashboard') else '' }}">
+                    <a href="{{ url_for('dashboard') }}">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item {{ 'active' if request.path == url_for('apply') else '' }}">
+                    <a href="{{ url_for('apply') }}">
+                        <i data-lucide="file-plus"></i>
+                        <span>Apply For Loan</span>
+                    </a>
+                </li>
+                <li class="menu-item {{ 'active' if request.path == url_for('history') else '' }}">
+                    <a href="{{ url_for('history') }}">
+                        <i data-lucide="history"></i>
+                        <span>Prediction History</span>
+                    </a>
+                </li>
+                {% if session.get('role') == 'admin' %}
+                <li class="menu-item {{ 'active' if request.path == url_for('admin_panel') else '' }}">
+                    <a href="{{ url_for('admin_panel') }}">
+                        <i data-lucide="shield-check"></i>
+                        <span>Admin Override</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+            
+            <div class="sidebar-user">
+                <div class="user-info">
+                    <span class="user-name">{{ session.get('full_name', 'Default User') }}</span>
+                    <span class="user-role">{{ session.get('role', 'User') }}</span>
+                </div>
+                <a href="{{ url_for('logout') }}" class="logout-btn" title="Log Out">
+                    <i data-lucide="log-out"></i>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Viewport -->
+        <main class="main-content">
+            <!-- Top Navigation header -->
+            <header class="topbar">
+                <h2 class="page-title">{% block page_title %}Dashboard{% endblock %}</h2>
+                
+                <div class="topbar-actions">
+                    <!-- Theme Toggle Button -->
+                    <button id="theme-toggle-btn" class="theme-toggle" title="Toggle Light/Dark Theme">
+                        <i data-lucide="moon" id="theme-icon"></i>
+                    </button>
+                    
+                    <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
+                        System Time: <span id="clock-display"></span>
+                    </span>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+        
+    </div>
+
+    <!-- Theme toggling script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize lucide icons
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+
+            // Theme switching action
+            const themeBtn = document.getElementById('theme-toggle-btn');
+            const themeIcon = document.getElementById('theme-icon');
+            
+            function updateThemeIcon(theme) {
+                if (theme === 'dark') {
+                    themeIcon.setAttribute('data-lucide', 'sun');
+                } else {
+                    themeIcon.setAttribute('data-lucide', 'moon');
+                }
+                if (window.lucide) lucide.createIcons();
+            }
+            
+            updateThemeIcon(document.documentElement.getAttribute('data-theme'));
+
+            themeBtn.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+            });
+
+            // Mobile menu drawer toggle
+            const menuToggle = document.getElementById('mobile-menu-toggle');
+            const sidebar = document.getElementById('app-sidebar');
+            
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('open');
+                const isOpen = sidebar.classList.contains('open');
+                menuToggle.innerHTML = isOpen ? '<i data-lucide="x"></i>' : '<i data-lucide="menu"></i>';
+                if (window.lucide) lucide.createIcons();
+            });
+
+            // Clock element updating
+            const clockEl = document.getElementById('clock-display');
+            function updateClock() {
+                const now = new Date();
+                if (clockEl) {
+                    clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+            }
+            updateClock();
+            setInterval(updateClock, 60000);
+        });
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

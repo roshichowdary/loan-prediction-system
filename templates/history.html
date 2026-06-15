@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Application History & Logs{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 24px;">
+        <div>
+            <h3 style="margin-bottom: 4px;">Historical Loan Evaluations</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Manage past prediction outcomes, update parameters, and download reports.</p>
+        </div>
+        <button id="export-csv-btn" class="btn btn-secondary" style="font-weight: 600;">
+            <i data-lucide="download-cloud"></i>
+            <span>Export CSV Dataset</span>
+        </button>
+    </div>
+
+    <!-- Filters Panel -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            {% if session.get('role') == 'admin' %}
+            <!-- Search field for admin -->
+            <input type="text" id="search-input" class="filter-control" placeholder="Search applicant name..." style="min-width: 200px;">
+            {% endif %}
+            
+            <!-- Filter: Decision Status -->
+            <select id="status-filter" class="filter-control">
+                <option value="">All Decisions</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Pending">Pending Review</option>
+            </select>
+
+            <!-- Filter: Gender -->
+            <select id="gender-filter" class="filter-control">
+                <option value="">All Genders</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+
+            <!-- Filter: Education -->
+            <select id="education-filter" class="filter-control">
+                <option value="">All Educations</option>
+                <option value="Graduate">Graduates</option>
+                <option value="Not Graduate">Non-Graduates</option>
+            </select>
+        </div>
+        
+        <span style="font-size: 0.8rem; color: var(--text-muted);" id="table-record-count">
+            Filter matching records...
+        </span>
+    </div>
+
+    <!-- Data Table Container -->
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Application ID</th>
+                    <th>Evaluation Date</th>
+                    {% if session.get('role') == 'admin' %}
+                    <th>Applicant Account</th>
+                    {% endif %}
+                    <th>Gender</th>
+                    <th>Education</th>
+                    <th>Monthly Income</th>
+                    <th>Loan Amount</th>
+                    <th>Credit Rating</th>
+                    <th>Decision Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="history-table-body">
+                <tr>
+                    <td colspan="10" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                        Fetching history logs...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

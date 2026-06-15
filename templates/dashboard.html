@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard Analytics{% endblock %}
+
+{% block content %}
+<!-- Metrics Card Grid -->
+<div class="stats-grid">
+    
+    <!-- KPI: Total Applications -->
+    <div class="card stat-card primary">
+        <div class="stat-info">
+            <span class="stat-label">Total Applications</span>
+            <h3 class="stat-value" id="stat-total-applications">0</h3>
+        </div>
+        <div class="stat-icon-wrapper">
+            <i data-lucide="folders" style="width: 24px; height: 24px;"></i>
+        </div>
+    </div>
+    
+    <!-- KPI: Approved Loans -->
+    <div class="card stat-card success">
+        <div class="stat-info">
+            <span class="stat-label">Approved Loans</span>
+            <h3 class="stat-value" id="stat-approved-loans">0</h3>
+        </div>
+        <div class="stat-icon-wrapper">
+            <i data-lucide="check-circle" style="width: 24px; height: 24px;"></i>
+        </div>
+    </div>
+
+    <!-- KPI: Rejected Loans -->
+    <div class="card stat-card danger">
+        <div class="stat-info">
+            <span class="stat-label">Rejected Loans</span>
+            <h3 class="stat-value" id="stat-rejected-loans">0</h3>
+        </div>
+        <div class="stat-icon-wrapper">
+            <i data-lucide="x-circle" style="width: 24px; height: 24px;"></i>
+        </div>
+    </div>
+
+    <!-- KPI: Pending Reviews -->
+    <div class="card stat-card warning">
+        <div class="stat-info">
+            <span class="stat-label">Pending Reviews</span>
+            <h3 class="stat-value" id="stat-pending-loans">0</h3>
+        </div>
+        <div class="stat-icon-wrapper">
+            <i data-lucide="clock" style="width: 24px; height: 24px;"></i>
+        </div>
+    </div>
+
+    <!-- KPI: Approval Rate -->
+    <div class="card stat-card" style="border-left: 4px solid var(--primary);">
+        <div class="stat-info">
+            <span class="stat-label">Approval Rate</span>
+            <h3 class="stat-value" id="stat-approval-rate">0%</h3>
+        </div>
+        <div class="stat-icon-wrapper" style="background-color: var(--primary-light); color: var(--primary);">
+            <i data-lucide="percent" style="width: 24px; height: 24px;"></i>
+        </div>
+    </div>
+    
+</div>
+
+<!-- Analytics Grid -->
+<div class="analytics-grid">
+    
+    <!-- Left Panel: Machine Learning model analytics and feature importance -->
+    <div class="card">
+        <h3 class="card-title">
+            <i data-lucide="cpu" style="color: var(--primary);"></i>
+            <span>ML Model Feature Importances</span>
+        </h3>
+        
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; background-color: var(--bg-app); padding: 12px 16px; border-radius: var(--radius-md);">
+            <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight:600; text-transform:uppercase;">Active Classifier</span>
+                <div id="ml-model-name" style="font-weight: 600; font-size: 0.95rem;">-</div>
+            </div>
+            <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight:600; text-transform:uppercase;">Model Accuracy</span>
+                <div id="ml-model-accuracy" style="font-weight: 600; font-size: 0.95rem; color: var(--success);">-</div>
+            </div>
+            <div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight:600; text-transform:uppercase;">F1 Evaluation Score</span>
+                <div id="ml-model-f1" style="font-weight: 600; font-size: 0.95rem;">-</div>
+            </div>
+        </div>
+        
+        <div class="chart-container" style="height: 340px;">
+            <canvas id="featureImportanceChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- Right Panel: Micro charts -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Property Area Split -->
+        <div class="card" style="flex-grow: 1;">
+            <h4 class="card-title" style="font-size: 0.95rem; margin-bottom: 15px;">
+                <i data-lucide="map" style="width:16px; height:16px; color: var(--primary);"></i> Property Area Split
+            </h4>
+            <div class="chart-container" style="height: 160px;">
+                <canvas id="propertyAreaChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Credit History distribution -->
+        <div class="card" style="flex-grow: 1;">
+            <h4 class="card-title" style="font-size: 0.95rem; margin-bottom: 15px;">
+                <i data-lucide="activity" style="width:16px; height:16px; color: var(--success);"></i> Credit History Split
+            </h4>
+            <div class="chart-container" style="height: 160px;">
+                <canvas id="creditHistoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<!-- Lower Grid: Recent application logs -->
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <h3 class="card-title" style="margin-bottom: 0;">
+            <i data-lucide="list" style="color: var(--primary);"></i>
+            <span>Recent Applications</span>
+        </h3>
+        <a href="{{ url_for('history') }}" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem; font-weight: 600;">
+            View All History
+        </a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Application ID</th>
+                    <th>Application Date</th>
+                    <th>Loan Amount</th>
+                    <th>Confidence</th>
+                    <th>Approval Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="recent-applications-body">
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                        Loading recent records...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

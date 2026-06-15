@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Admin Control Panel{% endblock %}
+
+{% block content %}
+<div class="stats-grid" style="margin-bottom: 32px;">
+    <!-- Pending Audits KPI -->
+    <div class="card stat-card warning">
+        <div class="stat-info">
+            <span class="stat-label">Pending Manual Audits</span>
+            <h3 class="stat-value" id="admin-pending-count">0</h3>
+        </div>
+        <div class="stat-icon-wrapper">
+            <i data-lucide="clipboard-signature" style="width: 24px; height: 24px;"></i>
+        </div>
+    </div>
+    
+    <!-- Override status details KPI -->
+    <div class="card stat-card primary">
+        <div class="stat-info">
+            <span class="stat-label">Active Applications Logs</span>
+            <h3 class="stat-value" id="admin-total-count">0</h3>
+        </div>
+        <div class="stat-icon-wrapper">
+            <i data-lucide="shield-alert" style="width: 24px; height: 24px;"></i>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div style="margin-bottom: 24px;">
+        <h3 style="margin-bottom: 4px;">Manual Decision Overrides</h3>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">View all system submissions and apply administrative overrides on ML predictions.</p>
+    </div>
+
+    <!-- Filters Panel -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <input type="text" id="search-input" class="filter-control" placeholder="Search by name/username..." style="min-width: 200px;">
+            
+            <select id="status-filter" class="filter-control">
+                <option value="">All Statuses</option>
+                <option value="Pending">Pending Audit</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+        </div>
+        <button id="export-csv-btn" class="btn btn-secondary" style="font-weight: 600; padding: 8px 16px; font-size: 0.85rem;">
+            Export Audit Dataset
+        </button>
+    </div>
+
+    <!-- Audit List Table -->
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Application ID</th>
+                    <th>Date Submitted</th>
+                    <th>Applicant Account</th>
+                    <th>Income</th>
+                    <th>Requested Loan</th>
+                    <th>Credit Rating</th>
+                    <th>ML Forecast</th>
+                    <th>Final Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="history-table-body">
+                <tr>
+                    <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 40px;">
+                        Fetching audit entries...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+<script>
+    // Simple script extension to load admin metrics on top of history.js
+    document.addEventListener('DOMContentLoaded', () => {
+        async function loadAdminSummary() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById('admin-pending-count').textContent = data.pending.toLocaleString();
+                    document.getElementById('admin-total-count').textContent = data.total.toLocaleString();
+                }
+            } catch(e) {
+                console.error("Error loading admin stats:", e);
+            }
+        }
+        loadAdminSummary();
+        
+        // Refresh admin counts on overrides
+        document.body.addEventListener('click', (e) => {
+            if (e.target.id === 'modal-save-btn') {
+                setTimeout(loadAdminSummary, 1000);
+            }
+        });
+    });
+</script>
+{% endblock %}
